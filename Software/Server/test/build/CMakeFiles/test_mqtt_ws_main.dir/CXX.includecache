@@ -1,0 +1,20 @@
+#IncludeRegexLine: ^[ 	]*[#%][ 	]*(include|import)[ 	]*[<"]([^">]+)([">])
+
+#IncludeRegexScan: ^.*$
+
+#IncludeRegexComplain: ^$
+
+#IncludeRegexTransform: 
+
+/home/xinge/warehouse/pet_robot/Software/Server/test/test_MQTT_To_WS.cpp
+test_MQTT_To_WS.h
+/home/xinge/warehouse/pet_robot/Software/Server/test/test_MQTT_To_WS.h
+
+/home/xinge/warehouse/pet_robot/Software/Server/test/test_MQTT_To_WS.h
+drogon/WebSocketController.h
+-
+drogon/drogon.h
+-
+drogon/PubSubService.h
+-
+
