@@ -2,7 +2,9 @@ package com.example.prt;
 
 import android.os.Bundle;
 import android.util.Log;
+import android.widget.Button;
 import android.widget.Toast;
+import android.content.Intent;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -18,6 +20,7 @@ import com.example.prt.R;
 
 import com.example.prt.module.WebSockets.WebSocketManager;
 import com.example.prt.module.WebSockets.WebSocketMessage;
+import com.example.prt.ui.MapActivity;
 
 /**
  * 主Activity - 应用的主界面
@@ -53,6 +56,9 @@ public class MainActivity extends AppCompatActivity {
 
         // 初始化WebSocket连接
         initWebSocket();
+
+        // 初始化地图按钮
+        initMapButton();
     }
 
     /**
@@ -71,6 +77,19 @@ public class MainActivity extends AppCompatActivity {
         WebSocketManager.getInstance().connect(serverUrl);
 
         Log.d(TAG, "WebSocket初始化完成");
+    }
+
+    /**
+     * 初始化地图按钮
+     * 点击按钮跳转到MapActivity
+     */
+    private void initMapButton() {
+        Button btnOpenMap = findViewById(R.id.btnOpenMap);
+        btnOpenMap.setOnClickListener(v -> {
+            // 跳转到地图Activity
+            Intent intent = new Intent(MainActivity.this, MapActivity.class);
+            startActivity(intent);
+        });
     }
 
     /**

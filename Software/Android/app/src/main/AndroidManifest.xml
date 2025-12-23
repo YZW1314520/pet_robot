@@ -6,6 +6,11 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- 网络状态权限：允许应用检查网络连接状态 -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- 定位权限：腾讯地图需要 -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
 
     <application
         android:allowBackup="true"
@@ -18,6 +23,12 @@
         android:theme="@style/Theme.Prt"
         android:networkSecurityConfig="@xml/network_security_config"
         tools:targetApi="31">
+
+        <!-- 腾讯地图API Key（从local.properties读取，不会上传到Git） -->
+        <meta-data
+            android:name="TencentMapSDK"
+            android:value="${TENCENT_MAP_KEY}"/>
+
         <!-- 启动Activity：登录注册界面 -->
         <activity
             android:name=".ui.startActivity"
@@ -32,6 +43,11 @@
         <!-- 主Activity：登录成功后进入的主界面 -->
         <activity
             android:name=".MainActivity"
+            android:exported="false" />
+
+        <!-- 地图Activity -->
+        <activity
+            android:name=".ui.MapActivity"
             android:exported="false" />
     </application>
 
