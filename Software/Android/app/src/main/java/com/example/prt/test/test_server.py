@@ -26,10 +26,14 @@ import asyncio
 import websockets
 import json
 import time
+from gps_test_server import get_location_message
 
 # 服务器配置
 HOST = "127.0.0.1"
 PORT = 8080
+
+# 存储所有连接的客户端
+connected_clients = set()
 
 
 def create_message(msg_type, data, token=None):
@@ -57,6 +61,18 @@ def create_message(msg_type, data, token=None):
     return json.dumps(message, ensure_ascii=False)
 
 
+async def send_gps_loop(websocket):
+    """每秒发送一次GPS位置数据"""
+    try:
+        while True:
+            msg = get_location_message()
+            await websocket.send(msg)
+            print(f"[GPS] {msg}")
+            await asyncio.sleep(1)
+    except:
+        pass
+
+
 async def handle_client(websocket):
     """
     处理客户端连接
@@ -78,6 +94,9 @@ async def handle_client(websocket):
         welcome_msg = create_message("connect", "欢迎连接到测试服务器！")
         await websocket.send(welcome_msg)
         print(f"[发送] {welcome_msg}\n")
+
+        # 启动GPS数据发送任务
+        gps_task = asyncio.create_task(send_gps_loop(websocket))
 
         # 持续接收客户端消息
         async for message in websocket:

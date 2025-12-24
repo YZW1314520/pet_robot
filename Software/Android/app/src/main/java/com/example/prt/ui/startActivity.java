@@ -137,10 +137,16 @@ public class startActivity extends AppCompatActivity {
      * 初始化管理器
      *
      * 获取WebSocketManager和AuthManager的单例实例
+     * 注意：WebSocketManager需要传入服务器地址进行首次初始化
      */
     private void initManagers() {
-        // 获取WebSocketManager单例
-        webSocketManager = WebSocketManager.getInstance();
+        // 服务器地址
+        // 注意：在 Android 模拟器中，10.0.2.2 代表宿主机（您的电脑）的 localhost
+        // 如果使用真机，需要改为电脑的局域网 IP 地址（如 192.168.1.x）
+        String serverUrl = "ws://10.0.2.2:8080";
+
+        // 获取WebSocketManager单例（首次调用时传入服务器地址进行初始化）
+        webSocketManager = WebSocketManager.getInstance(serverUrl);
 
         // 获取AuthManager单例
         authManager = AuthManager.getInstance();
@@ -151,7 +157,8 @@ public class startActivity extends AppCompatActivity {
     /**
      * 连接到WebSocket服务器
      *
-     * 在登录之前，必须先连接到服务器
+     * 使用WebSocketManager单例进行连接
+     * 注意：服务器地址在首次初始化时已锁定，这里只需调用connect()
      */
     private void connectToServer() {
         Log.d(TAG, "开始连接到WebSocket服务器");
@@ -164,8 +171,8 @@ public class startActivity extends AppCompatActivity {
         // 更新连接状态文本
         updateConnectionStatus("正在连接到服务器...");
 
-        // 连接到服务器
-        webSocketManager.connect(serverUrl);
+        // 连接到服务器（首次调用时传入地址初始化，之后地址被锁定）
+        WebSocketManager.getInstance(serverUrl).connect();
     }
 
     /**

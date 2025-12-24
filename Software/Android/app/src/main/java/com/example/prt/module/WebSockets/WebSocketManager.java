@@ -56,26 +56,81 @@ public class WebSocketManager {
     private static volatile WebSocketManager instance;
 
     /**
-     * 获取单例实例（双重检查锁定）
+     * 是否已初始化标志
+     * 一旦设置为true，服务器地址就不能再被修改
+     */
+    private static volatile boolean isInitialized = false;
+
+    /**
+     * 锁定的服务器地址
+     * 第一次初始化后就不能再修改
+     */
+    private static volatile String lockedServerUrl = null;
+
+    /**
+     * 获取单例实例（带服务器地址参数）
      *
-     * 这是一个经典的单例模式实现方式
+     * 重要：服务器地址只能在第一次调用时设置，之后不可更改！
+     * 这是为了防止不同模块意外修改服务器地址导致连接混乱
      *
+     * @param serverUrl 服务器地址，例如："ws://192.168.1.100:8080"
+     *                  第一次调用时必须提供，之后调用会被忽略
      * @return WebSocketManager的唯一实例
+     * @throws IllegalStateException 如果已初始化后尝试使用不同的地址
      *
      * 使用示例：
-     * WebSocketManager manager = WebSocketManager.getInstance();
-     * manager.connect("ws://192.168.1.100:8080");
+     * // 第一次调用（通常在Application或MainActivity中）
+     * WebSocketManager manager = WebSocketManager.getInstance("ws://192.168.1.100:8080");
+     *
+     * // 后续调用（其他地方）
+     * WebSocketManager manager = WebSocketManager.getInstance(null); // 或者用无参版本
      */
-    public static WebSocketManager getInstance() {
+    public static WebSocketManager getInstance(String serverUrl) {
         // 第一次检查：如果实例已存在，直接返回（提高性能）
         if (instance == null) {
             // 加锁：防止多个线程同时创建实例
             synchronized (WebSocketManager.class) {
                 // 第二次检查：防止多个线程都通过了第一次检查
                 if (instance == null) {
+                    // 第一次创建时必须提供服务器地址
+                    if (serverUrl == null || serverUrl.trim().isEmpty()) {
+                        throw new IllegalStateException(
+                            "首次初始化WebSocketManager时必须提供服务器地址！"
+                        );
+                    }
                     instance = new WebSocketManager();
+                    lockedServerUrl = serverUrl;
+                    isInitialized = true;
+                    Log.d(TAG, "WebSocketManager初始化完成，服务器地址已锁定：" + serverUrl);
                 }
             }
+        } else {
+            // 实例已存在，检查是否尝试使用不同的地址
+            if (serverUrl != null && !serverUrl.trim().isEmpty()
+                && !serverUrl.equals(lockedServerUrl)) {
+                throw new IllegalStateException(
+                    "WebSocketManager已初始化，不能更改服务器地址！" +
+                    "\n当前锁定地址：" + lockedServerUrl +
+                    "\n尝试使用地址：" + serverUrl
+                );
+            }
+        }
+        return instance;
+    }
+
+    /**
+     * 获取单例实例（无参数版本）
+     *
+     * 用于已经初始化后的调用，不需要再传入服务器地址
+     *
+     * @return WebSocketManager的唯一实例
+     * @throws IllegalStateException 如果尚未初始化
+     */
+    public static WebSocketManager getInstance() {
+        if (instance == null || !isInitialized) {
+            throw new IllegalStateException(
+                "WebSocketManager尚未初始化！请先调用 getInstance(serverUrl) 进行初始化"
+            );
         }
         return instance;
     }
@@ -188,14 +243,12 @@ public class WebSocketManager {
     /**
      * 连接到WebSocket服务器
      *
-     * @param url 服务器地址，例如："ws://192.168.1.100:8080"
-     *
-     * 使用示例：
-     * WebSocketManager.getInstance().connect("ws://192.168.1.100:8080");
+     * 使用初始化时锁定的服务器地址进行连接
+     * 不再接受外部传入地址，防止地址被意外修改
      */
-    public void connect(String url) {
-        // 保存服务器地址（用于重连）
-        this.serverUrl = url;
+    public void connect() {
+        // 使用锁定的服务器地址
+        this.serverUrl = lockedServerUrl;
 
         // 如果已经连接，先断开
         if (isConnected && webSocket != null) {
@@ -203,11 +256,11 @@ public class WebSocketManager {
             disconnect();
         }
 
-        Log.d(TAG, "开始连接到服务器：" + url);
+        Log.d(TAG, "开始连接到服务器：" + serverUrl);
 
         // 创建Request对象
         Request request = new Request.Builder()
-                .url(url)
+                .url(serverUrl)
                 .build();
 
         // 创建WebSocket连接
@@ -464,8 +517,8 @@ public class WebSocketManager {
         reconnectCount++;
         Log.d(TAG, "尝试重连，第" + reconnectCount + "次");
 
-        if (serverUrl != null) {
-            connect(serverUrl);
+        if (lockedServerUrl != null) {
+            connect();
         }
     }
 
