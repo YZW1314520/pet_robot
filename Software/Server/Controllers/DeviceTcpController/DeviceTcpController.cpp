@@ -1,5 +1,4 @@
 #include "DeviceTcpController.h"
-#include "../../tool/OpenSSL/OpenSSL.h"
 #include <hiredis/hiredis.h>  // Redis工具包
 
 void DeviceTcpController::transmitVideoStream(const HttpRequestPtr &req,

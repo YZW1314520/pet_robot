@@ -1,4 +1,6 @@
 /home/xinge/warehouse/pet_robot/Software/Server/test/build/CMakeFiles/rebuild_cache.dir
 /home/xinge/warehouse/pet_robot/Software/Server/test/build/CMakeFiles/edit_cache.dir
 /home/xinge/warehouse/pet_robot/Software/Server/test/build/CMakeFiles/test_mqtt_ws_main.dir
+/home/xinge/warehouse/pet_robot/Software/Server/test/build/CMakeFiles/drogon_mqtt_ws_client_test.dir
 /home/xinge/warehouse/pet_robot/Software/Server/test/build/CMakeFiles/mqtt_client_test.dir
+/home/xinge/warehouse/pet_robot/Software/Server/test/build/CMakeFiles/mqtt_broker_ws_test.dir

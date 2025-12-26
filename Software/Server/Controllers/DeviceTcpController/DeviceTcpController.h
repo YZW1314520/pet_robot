@@ -3,7 +3,6 @@ using namespace drogon;
 
 class DeviceTcpController : public drogon::HttpController<DeviceTcpController> {
 private:
-    OpenSSL openssl;
 public:
     METHOD_LIST_BEGIN
     // 传输视频流
@@ -23,4 +22,7 @@ public:
     
     void transmitHeartbeat(const HttpRequestPtr &req,
                     std::function<void(const HttpResponsePtr &)> &&callback);
+
+
+
 };

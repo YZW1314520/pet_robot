@@ -70,9 +70,6 @@ CMakeFiles/test_mqtt_ws_main.dir/mqtt_server_test.cpp.o
  ../../Thirdparty/third_party/mqtt_cpp/include/mqtt_server_cpp.hpp
  /home/xinge/warehouse/pet_robot/Software/Server/test/mqtt_server_test.cpp
  /home/xinge/warehouse/pet_robot/Software/Server/test/mqtt_server_test.h
-CMakeFiles/test_mqtt_ws_main.dir/test_MQTT_To_WS.cpp.o
- /home/xinge/warehouse/pet_robot/Software/Server/test/test_MQTT_To_WS.cpp
- /home/xinge/warehouse/pet_robot/Software/Server/test/test_MQTT_To_WS.h
 CMakeFiles/test_mqtt_ws_main.dir/test_mqtt_ws_main.cpp.o
  ../../Thirdparty/third_party/mqtt_cpp/include/mqtt/any.hpp
  ../../Thirdparty/third_party/mqtt_cpp/include/mqtt/attributes.hpp

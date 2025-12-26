@@ -12,6 +12,7 @@ set(CMAKE_CXX_COMPILER_ID "GNU")
 set(CMAKE_TARGET_DEFINITIONS_CXX
   "BOOST_SYSTEM_DYN_LINK"
   "BOOST_SYSTEM_NO_LIB"
+  "MQTT_USE_WS"
   )
 
 # The include file search paths:

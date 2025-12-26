@@ -1,6 +1,6 @@
 #ifndef OpenSSL_h
 #define OpenSSL_h
-
+#include <string>
 #include <openssl/ssl.h>
 #include <openssl/aes.h>
 #include <openssl/rsa.h>

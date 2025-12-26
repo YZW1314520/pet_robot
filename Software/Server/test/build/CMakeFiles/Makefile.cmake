@@ -86,5 +86,7 @@ set(CMAKE_MAKEFILE_PRODUCTS
 # Dependency information for all targets:
 set(CMAKE_DEPEND_INFO_FILES
   "CMakeFiles/test_mqtt_ws_main.dir/DependInfo.cmake"
+  "CMakeFiles/drogon_mqtt_ws_client_test.dir/DependInfo.cmake"
   "CMakeFiles/mqtt_client_test.dir/DependInfo.cmake"
+  "CMakeFiles/mqtt_broker_ws_test.dir/DependInfo.cmake"
   )

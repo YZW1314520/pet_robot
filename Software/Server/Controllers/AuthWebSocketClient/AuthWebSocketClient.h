@@ -2,6 +2,7 @@
 #define AuthWebSocketClient_h
 
 #include <drogon/WebSocketController.h>
+using namespace drogon;
 
 // 登陆和注册的逻辑
 class AuthWebSocketClient : public WebSocketController<AuthWebSocketClient> {

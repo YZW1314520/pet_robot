@@ -5,7 +5,6 @@ set(CMAKE_DEPENDS_LANGUAGES
 # The set of files for implicit dependencies of each language:
 set(CMAKE_DEPENDS_CHECK_CXX
   "/home/xinge/warehouse/pet_robot/Software/Server/test/mqtt_server_test.cpp" "/home/xinge/warehouse/pet_robot/Software/Server/test/build/CMakeFiles/test_mqtt_ws_main.dir/mqtt_server_test.cpp.o"
-  "/home/xinge/warehouse/pet_robot/Software/Server/test/test_MQTT_To_WS.cpp" "/home/xinge/warehouse/pet_robot/Software/Server/test/build/CMakeFiles/test_mqtt_ws_main.dir/test_MQTT_To_WS.cpp.o"
   "/home/xinge/warehouse/pet_robot/Software/Server/test/test_mqtt_ws_main.cpp" "/home/xinge/warehouse/pet_robot/Software/Server/test/build/CMakeFiles/test_mqtt_ws_main.dir/test_mqtt_ws_main.cpp.o"
   )
 set(CMAKE_CXX_COMPILER_ID "GNU")
@@ -14,6 +13,7 @@ set(CMAKE_CXX_COMPILER_ID "GNU")
 set(CMAKE_TARGET_DEFINITIONS_CXX
   "BOOST_SYSTEM_DYN_LINK"
   "BOOST_SYSTEM_NO_LIB"
+  "MQTT_USE_WS"
   )
 
 # The include file search paths:

@@ -124,6 +124,19 @@ test_mqtt_ws_main/fast:
 .PHONY : test_mqtt_ws_main/fast
 
 #=============================================================================
+# Target rules for targets named drogon_mqtt_ws_client_test
+
+# Build rule for target.
+drogon_mqtt_ws_client_test: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 drogon_mqtt_ws_client_test
+.PHONY : drogon_mqtt_ws_client_test
+
+# fast build rule for target.
+drogon_mqtt_ws_client_test/fast:
+	$(MAKE) -f CMakeFiles/drogon_mqtt_ws_client_test.dir/build.make CMakeFiles/drogon_mqtt_ws_client_test.dir/build
+.PHONY : drogon_mqtt_ws_client_test/fast
+
+#=============================================================================
 # Target rules for targets named mqtt_client_test
 
 # Build rule for target.
@@ -135,6 +148,73 @@ mqtt_client_test: cmake_check_build_system
 mqtt_client_test/fast:
 	$(MAKE) -f CMakeFiles/mqtt_client_test.dir/build.make CMakeFiles/mqtt_client_test.dir/build
 .PHONY : mqtt_client_test/fast
+
+#=============================================================================
+# Target rules for targets named mqtt_broker_ws_test
+
+# Build rule for target.
+mqtt_broker_ws_test: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 mqtt_broker_ws_test
+.PHONY : mqtt_broker_ws_test
+
+# fast build rule for target.
+mqtt_broker_ws_test/fast:
+	$(MAKE) -f CMakeFiles/mqtt_broker_ws_test.dir/build.make CMakeFiles/mqtt_broker_ws_test.dir/build
+.PHONY : mqtt_broker_ws_test/fast
+
+drogon_mqtt_ws_client_test.o: drogon_mqtt_ws_client_test.cpp.o
+
+.PHONY : drogon_mqtt_ws_client_test.o
+
+# target to build an object file
+drogon_mqtt_ws_client_test.cpp.o:
+	$(MAKE) -f CMakeFiles/drogon_mqtt_ws_client_test.dir/build.make CMakeFiles/drogon_mqtt_ws_client_test.dir/drogon_mqtt_ws_client_test.cpp.o
+.PHONY : drogon_mqtt_ws_client_test.cpp.o
+
+drogon_mqtt_ws_client_test.i: drogon_mqtt_ws_client_test.cpp.i
+
+.PHONY : drogon_mqtt_ws_client_test.i
+
+# target to preprocess a source file
+drogon_mqtt_ws_client_test.cpp.i:
+	$(MAKE) -f CMakeFiles/drogon_mqtt_ws_client_test.dir/build.make CMakeFiles/drogon_mqtt_ws_client_test.dir/drogon_mqtt_ws_client_test.cpp.i
+.PHONY : drogon_mqtt_ws_client_test.cpp.i
+
+drogon_mqtt_ws_client_test.s: drogon_mqtt_ws_client_test.cpp.s
+
+.PHONY : drogon_mqtt_ws_client_test.s
+
+# target to generate assembly for a file
+drogon_mqtt_ws_client_test.cpp.s:
+	$(MAKE) -f CMakeFiles/drogon_mqtt_ws_client_test.dir/build.make CMakeFiles/drogon_mqtt_ws_client_test.dir/drogon_mqtt_ws_client_test.cpp.s
+.PHONY : drogon_mqtt_ws_client_test.cpp.s
+
+mqtt_broker_ws_test.o: mqtt_broker_ws_test.cpp.o
+
+.PHONY : mqtt_broker_ws_test.o
+
+# target to build an object file
+mqtt_broker_ws_test.cpp.o:
+	$(MAKE) -f CMakeFiles/mqtt_broker_ws_test.dir/build.make CMakeFiles/mqtt_broker_ws_test.dir/mqtt_broker_ws_test.cpp.o
+.PHONY : mqtt_broker_ws_test.cpp.o
+
+mqtt_broker_ws_test.i: mqtt_broker_ws_test.cpp.i
+
+.PHONY : mqtt_broker_ws_test.i
+
+# target to preprocess a source file
+mqtt_broker_ws_test.cpp.i:
+	$(MAKE) -f CMakeFiles/mqtt_broker_ws_test.dir/build.make CMakeFiles/mqtt_broker_ws_test.dir/mqtt_broker_ws_test.cpp.i
+.PHONY : mqtt_broker_ws_test.cpp.i
+
+mqtt_broker_ws_test.s: mqtt_broker_ws_test.cpp.s
+
+.PHONY : mqtt_broker_ws_test.s
+
+# target to generate assembly for a file
+mqtt_broker_ws_test.cpp.s:
+	$(MAKE) -f CMakeFiles/mqtt_broker_ws_test.dir/build.make CMakeFiles/mqtt_broker_ws_test.dir/mqtt_broker_ws_test.cpp.s
+.PHONY : mqtt_broker_ws_test.cpp.s
 
 mqtt_client_test.o: mqtt_client_test.cpp.o
 
@@ -190,33 +270,6 @@ mqtt_server_test.cpp.s:
 	$(MAKE) -f CMakeFiles/test_mqtt_ws_main.dir/build.make CMakeFiles/test_mqtt_ws_main.dir/mqtt_server_test.cpp.s
 .PHONY : mqtt_server_test.cpp.s
 
-test_MQTT_To_WS.o: test_MQTT_To_WS.cpp.o
-
-.PHONY : test_MQTT_To_WS.o
-
-# target to build an object file
-test_MQTT_To_WS.cpp.o:
-	$(MAKE) -f CMakeFiles/test_mqtt_ws_main.dir/build.make CMakeFiles/test_mqtt_ws_main.dir/test_MQTT_To_WS.cpp.o
-.PHONY : test_MQTT_To_WS.cpp.o
-
-test_MQTT_To_WS.i: test_MQTT_To_WS.cpp.i
-
-.PHONY : test_MQTT_To_WS.i
-
-# target to preprocess a source file
-test_MQTT_To_WS.cpp.i:
-	$(MAKE) -f CMakeFiles/test_mqtt_ws_main.dir/build.make CMakeFiles/test_mqtt_ws_main.dir/test_MQTT_To_WS.cpp.i
-.PHONY : test_MQTT_To_WS.cpp.i
-
-test_MQTT_To_WS.s: test_MQTT_To_WS.cpp.s
-
-.PHONY : test_MQTT_To_WS.s
-
-# target to generate assembly for a file
-test_MQTT_To_WS.cpp.s:
-	$(MAKE) -f CMakeFiles/test_mqtt_ws_main.dir/build.make CMakeFiles/test_mqtt_ws_main.dir/test_MQTT_To_WS.cpp.s
-.PHONY : test_MQTT_To_WS.cpp.s
-
 test_mqtt_ws_main.o: test_mqtt_ws_main.cpp.o
 
 .PHONY : test_mqtt_ws_main.o
@@ -253,16 +306,21 @@ help:
 	@echo "... rebuild_cache"
 	@echo "... edit_cache"
 	@echo "... test_mqtt_ws_main"
+	@echo "... drogon_mqtt_ws_client_test"
 	@echo "... mqtt_client_test"
+	@echo "... mqtt_broker_ws_test"
+	@echo "... drogon_mqtt_ws_client_test.o"
+	@echo "... drogon_mqtt_ws_client_test.i"
+	@echo "... drogon_mqtt_ws_client_test.s"
+	@echo "... mqtt_broker_ws_test.o"
+	@echo "... mqtt_broker_ws_test.i"
+	@echo "... mqtt_broker_ws_test.s"
 	@echo "... mqtt_client_test.o"
 	@echo "... mqtt_client_test.i"
 	@echo "... mqtt_client_test.s"
 	@echo "... mqtt_server_test.o"
 	@echo "... mqtt_server_test.i"
 	@echo "... mqtt_server_test.s"
-	@echo "... test_MQTT_To_WS.o"
-	@echo "... test_MQTT_To_WS.i"
-	@echo "... test_MQTT_To_WS.s"
 	@echo "... test_mqtt_ws_main.o"
 	@echo "... test_mqtt_ws_main.i"
 	@echo "... test_mqtt_ws_main.s"

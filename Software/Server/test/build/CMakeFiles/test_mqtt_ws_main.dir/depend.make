@@ -70,9 +70,6 @@ CMakeFiles/test_mqtt_ws_main.dir/mqtt_server_test.cpp.o: ../../Thirdparty/third_
 CMakeFiles/test_mqtt_ws_main.dir/mqtt_server_test.cpp.o: ../mqtt_server_test.cpp
 CMakeFiles/test_mqtt_ws_main.dir/mqtt_server_test.cpp.o: ../mqtt_server_test.h
 
-CMakeFiles/test_mqtt_ws_main.dir/test_MQTT_To_WS.cpp.o: ../test_MQTT_To_WS.cpp
-CMakeFiles/test_mqtt_ws_main.dir/test_MQTT_To_WS.cpp.o: ../test_MQTT_To_WS.h
-
 CMakeFiles/test_mqtt_ws_main.dir/test_mqtt_ws_main.cpp.o: ../../Thirdparty/third_party/mqtt_cpp/include/mqtt/any.hpp
 CMakeFiles/test_mqtt_ws_main.dir/test_mqtt_ws_main.cpp.o: ../../Thirdparty/third_party/mqtt_cpp/include/mqtt/attributes.hpp
 CMakeFiles/test_mqtt_ws_main.dir/test_mqtt_ws_main.cpp.o: ../../Thirdparty/third_party/mqtt_cpp/include/mqtt/buffer.hpp
