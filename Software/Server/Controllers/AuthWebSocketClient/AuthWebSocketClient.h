@@ -13,17 +13,15 @@ private:
   OpenSSL m_openssl;
 
 public:
-    PATH_LIST_BEGIN
-    PATH_ADD(handleLogin,"/auth/login", Get); // 将路径 “/test” 绑定到当前处理函数
-    PATH_ADD(handleRegister,"/auth/register", Post); // 将路径 “/test” 绑定到当前处理函数
-    PATH_ADD(handleLogout,"/auth/logout", Get); // 将路径 “/test” 绑定到当前处理函数
-    PATH_LIST_END
-    // =========== 登陆 =============
-    void handleLogin(const HttpRequestPtr& req, const WebSocketConnectionPtr& conn) override;
-    // =========== 注册 =============
-    void handleRegister(const HttpRequestPtr& req, const WebSocketConnectionPtr& conn) override;
-    // =========== 登出 =============
-    void handleLogout(const WebSocketConnectionPtr& conn) override;
+    METHOD_LIST_BEGIN
+    WS_PATH_ADD(AuthWebSocketClient::handleLogin,"/auth/login", Get); // 将路径 “/test” 绑定到当前处理函数
+    METHOD_LIST_END
+    // =========== 链接 =============
+    void handleNewConnection(const HttpRequestPtr& req, const WebSocketConnectionPtr& conn) override;
+    // =========== 发送信息 =============
+    void handleConnectionClosed(const HttpRequestPtr& req, const WebSocketConnectionPtr& conn) override;
+    // =========== 断开连接 =============
+    void handleNewMessage(const WebSocketConnectionPtr& conn) override;
 };
 
 

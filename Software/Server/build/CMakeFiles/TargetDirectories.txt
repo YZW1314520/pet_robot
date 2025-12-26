@@ -1,0 +1,6 @@
+/home/xinge/warehouse/pet_robot/Software/Server/build/CMakeFiles/rebuild_cache.dir
+/home/xinge/warehouse/pet_robot/Software/Server/build/CMakeFiles/edit_cache.dir
+/home/xinge/warehouse/pet_robot/Software/Server/build/CMakeFiles/PetRobotServer.dir
+/home/xinge/warehouse/pet_robot/Software/Server/build/test/CMakeFiles/rebuild_cache.dir
+/home/xinge/warehouse/pet_robot/Software/Server/build/test/CMakeFiles/edit_cache.dir
+/home/xinge/warehouse/pet_robot/Software/Server/build/test/CMakeFiles/drogon_project_test.dir

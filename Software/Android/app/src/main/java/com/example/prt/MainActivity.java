@@ -2,7 +2,9 @@ package com.example.prt;
 
 import android.os.Bundle;
 import android.util.Log;
+import android.widget.Button;
 import android.widget.Toast;
+import android.content.Intent;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -18,6 +20,7 @@ import com.example.prt.R;
 
 import com.example.prt.module.WebSockets.WebSocketManager;
 import com.example.prt.module.WebSockets.WebSocketMessage;
+import com.example.prt.ui.MapActivity;
 
 /**
  * 主Activity - 应用的主界面
@@ -53,13 +56,17 @@ public class MainActivity extends AppCompatActivity {
 
         // 初始化WebSocket连接
         initWebSocket();
+
+        // 初始化地图按钮
+        initMapButton();
     }
 
     /**
      * 初始化WebSocket连接
      *
      * 使用新架构后，初始化变得非常简单
-     * 只需要调用WebSocketManager的connect方法即可
+     * 只需要调用WebSocketManager的getInstance方法并传入服务器地址即可
+     * 注意：服务器地址只能设置一次，之后不可更改
      */
     private void initWebSocket() {
         // 服务器地址
@@ -67,10 +74,24 @@ public class MainActivity extends AppCompatActivity {
         // 如果使用真机，需要改为电脑的局域网 IP 地址（如 192.168.1.x）
         String serverUrl = "ws://10.0.2.2:8080";
 
-        // 获取WebSocketManager单例并连接
-        WebSocketManager.getInstance().connect(serverUrl);
+        // 获取WebSocketManager单例（首次调用时传入服务器地址进行初始化）
+        // 地址一旦设置就不能再修改，保证全局连接的一致性
+        WebSocketManager.getInstance(serverUrl).connect();
 
         Log.d(TAG, "WebSocket初始化完成");
+    }
+
+    /**
+     * 初始化地图按钮
+     * 点击按钮跳转到MapActivity
+     */
+    private void initMapButton() {
+        Button btnOpenMap = findViewById(R.id.btnOpenMap);
+        btnOpenMap.setOnClickListener(v -> {
+            // 跳转到地图Activity
+            Intent intent = new Intent(MainActivity.this, MapActivity.class);
+            startActivity(intent);
+        });
     }
 
     /**
@@ -306,11 +327,11 @@ public class MainActivity extends AppCompatActivity {
      * 示例：手动连接到服务器
      *
      * 通常不需要手动调用，因为在onCreate中已经自动连接了
-     * 但如果需要重新连接，可以调用这个方法
+     * 如果需要重新连接，可以调用这个方法
+     * 注意：只能连接到初始化时设置的服务器地址
      */
     private void connectToServer() {
-        String serverUrl = "ws://192.168.1.100:8080";
-        WebSocketManager.getInstance().connect(serverUrl);
+        WebSocketManager.getInstance().connect();
         Log.d(TAG, "正在连接到服务器...");
     }
 

@@ -1,5 +1,14 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
+}
+
+// 读取local.properties中的Key
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localProperties.load(localPropertiesFile.inputStream())
 }
 
 android {
@@ -14,6 +23,9 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // 将腾讯地图Key注入到Manifest中
+        manifestPlaceholders["TENCENT_MAP_KEY"] = localProperties.getProperty("TENCENT_MAP_KEY", "")
     }
 
     buildTypes {
@@ -32,6 +44,8 @@ android {
 }
 
 dependencies {
+    // 腾讯地图SDK
+    implementation("com.tencent.map:tencent-map-vector-sdk:5.6.1")
 
     implementation(libs.appcompat)
     implementation(libs.material)

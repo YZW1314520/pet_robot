@@ -1,0 +1,14 @@
+#IncludeRegexLine: ^[ 	]*[#%][ 	]*(include|import)[ 	]*[<"]([^">]+)([">])
+
+#IncludeRegexScan: ^.*$
+
+#IncludeRegexComplain: ^$
+
+#IncludeRegexTransform: 
+
+/home/xinge/warehouse/pet_robot/Software/Server/test/test_main.cpp
+drogon/drogon_test.h
+-
+drogon/drogon.h
+-
+
