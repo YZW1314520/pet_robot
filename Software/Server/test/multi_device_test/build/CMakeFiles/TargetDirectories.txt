@@ -1,0 +1,5 @@
+/home/xinge/warehouse/pet_robot/Software/Server/test/multi_device_test/build/CMakeFiles/edit_cache.dir
+/home/xinge/warehouse/pet_robot/Software/Server/test/multi_device_test/build/CMakeFiles/rebuild_cache.dir
+/home/xinge/warehouse/pet_robot/Software/Server/test/multi_device_test/build/CMakeFiles/mqtt_broker.dir
+/home/xinge/warehouse/pet_robot/Software/Server/test/multi_device_test/build/CMakeFiles/device_simulator.dir
+/home/xinge/warehouse/pet_robot/Software/Server/test/multi_device_test/build/CMakeFiles/server.dir

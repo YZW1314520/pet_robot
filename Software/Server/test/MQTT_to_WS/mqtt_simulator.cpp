@@ -3,33 +3,23 @@
  * @brief 模拟单片机的MQTT客户端
  *
  * 每秒向broker发送一次模拟传感器数据
- * 话题: device/{device_id}/data
- * 用法: ./mqtt_simulator [device_id]
+ * 话题: device/data
  */
 
 #include <iostream>
 #include <chrono>
 #include <thread>
-#include <string>
 
 #include <mqtt_client_cpp.hpp>
 
 namespace as = boost::asio;
 
-int main(int argc, char* argv[]) {
-    // 从命令行获取设备ID，默认为"dev001"
-    std::string device_id = (argc > 1) ? argv[1] : "dev001";
-
-    // 构造话题名
-    std::string topic_data = "device/" + device_id + "/data";
-    std::string topic_control = "device/" + device_id + "/control";
-
+int main() {
     std::cout << "========================================" << std::endl;
     std::cout << "  MQTT 模拟器 (单片机端)" << std::endl;
-    std::cout << "  设备ID: " << device_id << std::endl;
     std::cout << "  连接到: localhost:1884" << std::endl;
-    std::cout << "  发布话题: " << topic_data << std::endl;
-    std::cout << "  订阅话题: " << topic_control << std::endl;
+    std::cout << "  发布话题: device/data" << std::endl;
+    std::cout << "  订阅话题: device/control" << std::endl;
     std::cout << "========================================" << std::endl;
 
     try {
@@ -40,7 +30,7 @@ int main(int argc, char* argv[]) {
         auto client = MQTT_NS::make_sync_client(ioc, "localhost", "1884");
 
         // 设置客户端ID
-        client->set_client_id("simulator_" + device_id);
+        client->set_client_id("simulator_mcu");
         client->set_clean_session(true);
 
         // 用于计数发送的消息
@@ -48,15 +38,15 @@ int main(int argc, char* argv[]) {
 
         // 连接成功回调
         client->set_connack_handler(
-            [&client, &topic_control](bool sp, MQTT_NS::connect_return_code rc) {
+            [&client, &msg_count](bool sp, MQTT_NS::connect_return_code rc) {
                 std::cout << "[模拟器] 连接结果: "
                           << MQTT_NS::connect_return_code_to_str(rc) << std::endl;
 
                 if (rc == MQTT_NS::connect_return_code::accepted) {
                     std::cout << "[模拟器] 连接成功，开始发送数据..." << std::endl;
                     // 订阅控制话题，接收手机发来的命令
-                    client->subscribe(topic_control, MQTT_NS::qos::at_most_once);
-                    std::cout << "[模拟器] 已订阅 " << topic_control << std::endl;
+                    client->subscribe("device/control", MQTT_NS::qos::at_most_once);
+                    std::cout << "[模拟器] 已订阅 device/control" << std::endl;
                 }
                 return true;
             }
@@ -115,16 +105,15 @@ int main(int argc, char* argv[]) {
             msg_count++;
 
             // 构造模拟数据 (JSON格式)
-            std::string data = "{\"device_id\":\"" + device_id +
-                              "\",\"seq\":" + std::to_string(msg_count) +
+            std::string data = "{\"id\":" + std::to_string(msg_count) +
                               ",\"temp\":25." + std::to_string(msg_count % 10) +
                               ",\"humidity\":60." + std::to_string(msg_count % 10) +
-                              ",\"time\":" + std::to_string(time(nullptr)) + "}";
+                              ",\"time\":\"" + std::to_string(time(nullptr)) + "\"}";
 
-            // 发布到 device/{device_id}/data 话题
-            client->publish(topic_data, data, MQTT_NS::qos::at_most_once);
+            // 发布到 device/data 话题
+            client->publish("device/data", data, MQTT_NS::qos::at_most_once);
 
-            std::cout << "[" << device_id << "] 发送 #" << msg_count << ": " << data << std::endl;
+            std::cout << "[模拟器] 发送 #" << msg_count << ": " << data << std::endl;
 
             std::this_thread::sleep_for(std::chrono::seconds(1));
         }
