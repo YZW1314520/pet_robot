@@ -2,3 +2,4 @@ build/*
 .claude/*
 .vscode/*
 Software/Server/test/build/*
+Software/Server/test/MQTT_to_WS/build/*

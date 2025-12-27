@@ -32,6 +32,10 @@ set(CMAKE_MAKEFILE_DEPENDS
   "/usr/local/lib/cmake/Trantor/TrantorTargets.cmake"
   "/usr/local/lib/cmake/boost_headers-1.83.0/boost_headers-config-version.cmake"
   "/usr/local/lib/cmake/boost_headers-1.83.0/boost_headers-config.cmake"
+  "/usr/local/lib/cmake/boost_program_options-1.83.0/boost_program_options-config-version.cmake"
+  "/usr/local/lib/cmake/boost_program_options-1.83.0/boost_program_options-config.cmake"
+  "/usr/local/lib/cmake/boost_program_options-1.83.0/libboost_program_options-variant-shared.cmake"
+  "/usr/local/lib/cmake/boost_program_options-1.83.0/libboost_program_options-variant-static.cmake"
   "/usr/local/lib/cmake/boost_system-1.83.0/boost_system-config-version.cmake"
   "/usr/local/lib/cmake/boost_system-1.83.0/boost_system-config.cmake"
   "/usr/local/lib/cmake/boost_system-1.83.0/libboost_system-variant-shared.cmake"
@@ -85,8 +89,7 @@ set(CMAKE_MAKEFILE_PRODUCTS
 
 # Dependency information for all targets:
 set(CMAKE_DEPEND_INFO_FILES
-  "CMakeFiles/test_mqtt_ws_main.dir/DependInfo.cmake"
-  "CMakeFiles/drogon_mqtt_ws_client_test.dir/DependInfo.cmake"
-  "CMakeFiles/mqtt_client_test.dir/DependInfo.cmake"
-  "CMakeFiles/mqtt_broker_ws_test.dir/DependInfo.cmake"
+  "CMakeFiles/drogon_ws_server.dir/DependInfo.cmake"
+  "CMakeFiles/mqtt_simulator.dir/DependInfo.cmake"
+  "CMakeFiles/mqtt_broker.dir/DependInfo.cmake"
   )
