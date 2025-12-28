@@ -45,8 +45,7 @@ using MqttClient = decltype(MQTT_NS::make_async_client(std::declval<as::io_conte
  */
 static std::shared_ptr<as::io_context> g_mqtt_ioc;      // MQTT的事件循环上下文
 static std::unique_ptr<as::executor_work_guard<as::io_context::executor_type>> g_mqtt_work;  // 防止io_context在没有任务时退出
-static std::thread g_mqtt_thread;                        // 运行io_context的线程
-
+MQTTClient
 /**
  * @brief 连接管理相关变量
  *
@@ -243,7 +242,7 @@ public:
             std::cerr << "[MQTT] 错误: " << ec.message() << std::endl;
         });
 
-        // 异步连接到MQTT Broker
+        // 异步连接到MQTT +
         // 连接成功后会触发 connack_handler
         mqttClient->async_connect();
 
@@ -269,10 +268,8 @@ public:
 
     /**
      * @brief 处理WebSocket连接关闭
-     *
      * 当客户端断开WebSocket连接时，这个函数被调用
      * 主要工作：清理对应的MQTT客户端，释放资源
-     *
      * @param wsConn 断开的WebSocket连接对象
      */
     void handleConnectionClosed(const WebSocketConnectionPtr& wsConn) override {

@@ -17,7 +17,7 @@
  */
 void DeviceTcpController::handleNewConnection(const HttpRequestPtr& req,
                         const WebSocketConnectionPtr& wsConn) {
-
+                          
  
 }
 
