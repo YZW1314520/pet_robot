@@ -1,5 +1,4 @@
-/home/xinge/warehouse/pet_robot/Software/Server/test/MQTT_to_WS/build/CMakeFiles/edit_cache.dir
-/home/xinge/warehouse/pet_robot/Software/Server/test/MQTT_to_WS/build/CMakeFiles/drogon_ws_server.dir
-/home/xinge/warehouse/pet_robot/Software/Server/test/MQTT_to_WS/build/CMakeFiles/rebuild_cache.dir
-/home/xinge/warehouse/pet_robot/Software/Server/test/MQTT_to_WS/build/CMakeFiles/mqtt_simulator.dir
-/home/xinge/warehouse/pet_robot/Software/Server/test/MQTT_to_WS/build/CMakeFiles/mqtt_broker.dir
+/home/xinge/warehouse/pet_robot/Software/Server/test/build/CMakeFiles/rebuild_cache.dir
+/home/xinge/warehouse/pet_robot/Software/Server/test/build/CMakeFiles/edit_cache.dir
+/home/xinge/warehouse/pet_robot/Software/Server/test/build/CMakeFiles/test_mqtt_ws_main.dir
+/home/xinge/warehouse/pet_robot/Software/Server/test/build/CMakeFiles/mqtt_client_test.dir
