@@ -1,28 +1,19 @@
-#include <drogon/HttpController.h>
+#include <drogon/WebSocketController.h>
 using namespace drogon;
 
-class DeviceTcpController : public drogon::HttpController<DeviceTcpController> {
+
+class DeviceTcpController : public drogon::WebSocketController<DeviceTcpController> {
 private:
 public:
-    METHOD_LIST_BEGIN
-    // 传输视频流
-    METHOD_ADD(DeviceTcpController::transmitVideoStream, "/api/v1/transmitVideoStream", Get);
-    // 传输GPS数据
-    METHOD_ADD(DeviceTcpController::transmitGpsData, "/api/v1/transmitGpsData", Get);
-    // 传输心跳
-    METHOD_ADD(DeviceTcpController::transmitHeartbeat, "/api/v1/transmitHeartbeat", Get);
-    METHOD_LIST_END
-
-    void transmitVideoStream(const HttpRequestPtr &req,
-                    std::function<void(const HttpResponsePtr &)> &&callback);
-    
-    void transmitGpsData(const HttpRequestPtr &req,
-                        std::function<void(const HttpResponsePtr &)> &&callback,
-                        const std::string &id); 
-    
-    void transmitHeartbeat(const HttpRequestPtr &req,
-                    std::function<void(const HttpResponsePtr &)> &&callback);
-
-
+    WS_PATH_LIST_BEGIN
+    WS_ADD_PATH_VIA_REGEX("/ws/([^/]+)", Get); 
+    WS_PATH_LIST_END
+    // ========== 链接 =============
+    void handleNewConnection(const HttpRequestPtr& req,const WebSocketConnectionPtr& wsConn) override ;
+    // ========= 接收信息 =============
+    void handleNewMessage(const WebSocketConnectionPtr& wsConn,
+                        std::string&& message,const WebSocketMessageType& msgType)override; 
+    // ========= 断开连接 =============
+    void handleConnectionClosed(const WebSocketConnectionPtr& wsConn) override
 
 };
