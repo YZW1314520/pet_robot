@@ -79,6 +79,7 @@ public:
     */
     bool del(const WebSocketConnectionPtr& wsConn);
 
+    // 
     bool operator<<(const send_info& send_info); // 发布消息
 };
 

@@ -22,13 +22,20 @@ MQTTClient::MQTTClient(const std::string& broker_url, const std::string& port):
     if (send_client == nullptr) {
       throw std::runtime_error("[MQTT] 创建发送MQTT客户端失败");
     }
-    send_client->set_client_id(SnowflakeIdGenerator::getInstance().nextIdStr());
-    send_client->set_connack_handler([this](bool sp, MQTT_NS::connect_return_code connack_return_code) {
+    std::string send_client_id = SnowflakeIdGenerator::getInstance().nextIdStr();
+    send_client->set_client_id(send_client_id);
+
+    // 设置发送客户端状态为 Connecting
+    m_client_states[send_client_id] = MQTTClientTypes::Connecting;
+
+    send_client->set_connack_handler([this, send_client_id](bool sp, MQTT_NS::connect_return_code connack_return_code) {
       std::cout << "[MQTT] 发送MQTT客户端连接成功！" << std::endl;
+      // 设置发送客户端状态为 Connected
+      m_client_states[send_client_id] = MQTTClientTypes::Connected;
     });
 
     send_client->async_connect();
-
+    
 
   }
   catch(const std::exception& e)
@@ -56,7 +63,11 @@ MQTTClient::~MQTTClient()
       send_client->async_disconnect();
     }
 
-    
+    // 2.5 等待所有客户端断开连接完成
+    while (!m_client_states.empty()) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+
     // 3. 释放 work_guard，让 io_context 可以退出
     if (work_guard) {
       work_guard.reset();
@@ -121,7 +132,11 @@ bool MQTTClient::add(const WebSocketConnectionPtr& wsConn, const std::vector<std
       return false;
     }
     // 设置客户端ID
-    client->set_client_id(SnowflakeIdGenerator::getInstance().nextIdStr()); // 客户端ID (雪花算法生成)
+    std::string client_id = SnowflakeIdGenerator::getInstance().nextIdStr(); // 客户端ID (雪花算法生成)
+    client->set_client_id(client_id);
+
+    // 设置客户端状态为 Connecting
+    m_client_states[client_id] = MQTTClientTypes::Connecting;
 
     /**
      * 使用weak_ptr保存WS连接，避免循环引用导致内存泄漏
@@ -142,8 +157,10 @@ bool MQTTClient::add(const WebSocketConnectionPtr& wsConn, const std::vector<std
      * - client: 按值捕获智能指针，保证client在回调期间不被销毁
      * - topics: 连接成功后需要订阅的话题列表
      */
-    client->set_connack_handler([this, wsConn, client, topics](bool sp, MQTT_NS::connect_return_code connack_return_code) {
+    client->set_connack_handler([this, wsConn, client, topics, client_id](bool sp, MQTT_NS::connect_return_code connack_return_code) {
         std::cout << "连接成功！" << std::endl;
+        // 设置客户端状态为 Connected
+        m_client_states[client_id] = MQTTClientTypes::Connected;
         // 保存WS连接和MQTT客户端的对应关系
         // 加锁保护，因为可能有多个用户同时连接
         {
@@ -166,11 +183,14 @@ bool MQTTClient::add(const WebSocketConnectionPtr& wsConn, const std::vector<std
      * 当MQTT连接正常关闭时触发（如服务器主动断开、客户端调用disconnect等）
      * 需要清理m_clients中的映射关系，释放资源
      */
-    client->set_close_handler([this, wsConn](MQTT_NS::close_reason reason) {
+    client->set_close_handler([this, wsConn, client_id](MQTT_NS::close_reason reason) {
         std::cout << "连接关闭！" << std::endl;
+        // 设置客户端状态为 Disconnected
+        m_client_states[client_id] = MQTTClientTypes::Disconnected;
         // 从m_clients中移除客户端
         {
             std::lock_guard<std::mutex> lock(m_mutex);
+            m_client_states.erase(client_id);
             m_clients.erase(wsConn);
         }
         return true;
@@ -181,8 +201,10 @@ bool MQTTClient::add(const WebSocketConnectionPtr& wsConn, const std::vector<std
      * 当发生网络错误、连接超时等异常情况时触发
      * 需要清理m_clients中的映射关系，防止资源泄漏
      */
-    client->set_error_handler([this, wsConn](MQTT_NS::error_code ec) {
+    client->set_error_handler([this, wsConn, client_id](MQTT_NS::error_code ec) {
         std::cerr << "[MQTT] 连接错误: " << ec.message() << std::endl;
+        // 设置客户端状态为 Error
+        m_client_states[client_id] = MQTTClientTypes::Error;
         // 从 m_clients 中移除（如果存在）
         {
             std::lock_guard<std::mutex> lock(m_mutex);
