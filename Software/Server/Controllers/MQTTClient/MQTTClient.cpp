@@ -5,8 +5,9 @@ MQTTClient::MQTTClient(const std::string& broker_url, const std::string& port):
   port(port)
 {
   try{
+    
     // 创建io_context ioc 实例
-    ioc = std::make_shared<boost::asio::io_context>();
+    ioc = std::make_shared<boost::asio::io_context>();//
     // 创建work_guard 防止io_context在没有任务时退出
     work_guard = std::make_unique<as::executor_work_guard<as::io_context::executor_type>>(ioc->get_executor());
     // 创建线程运行io_context
@@ -15,6 +16,7 @@ MQTTClient::MQTTClient(const std::string& broker_url, const std::string& port):
       ioc->run();
       std::cout << "[MQTT] io_context线程结束" << std::endl;
     });
+
     // 创建发送MQTT客户端
     send_client = MQTT_NS::make_async_client(ioc, broker_url, port);
     if (send_client == nullptr) {
@@ -24,6 +26,10 @@ MQTTClient::MQTTClient(const std::string& broker_url, const std::string& port):
     send_client->set_connack_handler([this](bool sp, MQTT_NS::connect_return_code connack_return_code) {
       std::cout << "[MQTT] 发送MQTT客户端连接成功！" << std::endl;
     });
+
+    send_client->async_connect();
+
+
   }
   catch(const std::exception& e)
   {
@@ -33,7 +39,44 @@ MQTTClient::MQTTClient(const std::string& broker_url, const std::string& port):
 
 MQTTClient::~MQTTClient()
 {
+  try {
+    // 1. 断开所有 m_clients 中的 MQTT 客户端连接
+    {
+      std::lock_guard<std::mutex> lock(m_mutex);
+      for (auto& pair : m_clients) {
+        if (pair.second) {
+          pair.second->async_disconnect();
+        }
+      }
+      m_clients.clear();
+    }
 
+    // 2. 断开发送用的 MQTT 客户端
+    if (send_client) {
+      send_client->async_disconnect();
+    }
+
+    
+    // 3. 释放 work_guard，让 io_context 可以退出
+    if (work_guard) {
+      work_guard.reset();
+    }
+
+    // 4. 停止 io_context
+    if (ioc) {
+      ioc->stop();
+    }
+
+    // 5. 等待 mqtt_thread 结束
+    if (mqtt_thread.joinable()) {
+      mqtt_thread.join();
+    }
+
+    std::cout << "[MQTT] MQTTClient 析构完成" << std::endl;
+  }
+  catch (const std::exception& e) {
+    std::cerr << "[MQTT] 析构错误: " << e.what() << std::endl;
+  }
 }
 
 /**

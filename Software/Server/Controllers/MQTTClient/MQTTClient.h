@@ -9,9 +9,10 @@
 #include <mqtt/broker/broker_t.hpp>
 #include <mqtt/broker/broker_options.hpp>
 #include <mqtt/broker/broker_options_t.hpp>
-#include <mqtt/broker/broker_options_t.hpp>
-
+#include <vector>
 #include "../../../tool/SnowflakeIdGenerator/SnowflakeIdGenerator.h"
+#include "../../../Software/Server/common/Types.h"
+
 #include <drogon/WebSocketController.h>
 
 namespace as = boost::asio;
@@ -23,16 +24,18 @@ namespace as = boost::asio;
  */
 using MqttClient = decltype(MQTT_NS::make_async_client(std::declval<as::io_context&>(), "", ""));
 
-struct send_info {
-  std::string topic; //话题
-  std::string message; //消息内容
-  MQTT_NS::qos qos; //等级
-};
+
 
 // MQTT 客户端
 class MQTTClient {
 
-  private:
+private:
+  struct send_info {
+    std::string topic; //话题
+    std::string message; //消息内容
+    MQTT_NS::qos qos; //等级
+  };
+
     std::shared_ptr<as::io_context> ioc; // MQTT的事件循环上下文
     std::unique_ptr<as::executor_work_guard<as::io_context::executor_type>> work_guard; // 防止io_context在没有任务时退出
     std::thread mqtt_thread; // 运行io_context的线程
@@ -44,7 +47,10 @@ class MQTTClient {
     const std::string port; // 端口号
 
     MqttClient send_client; // 发送MQTT客户端
+
 public:
+    std::map<std::string,atomic<MQTTClientTypes>> m_client_states; // 客户端状态
+
     MQTTClient(const std::string& broker_url, const std::string& port);//手动配置
     MQTTClient(const std::string& config_path); // 从配置文件中读取配置
     ~MQTTClient();
@@ -62,8 +68,7 @@ public:
     *       - error_handler: 连接失败时触发，会清理资源
     *       - close_handler: 连接关闭时触发，会从m_clients移除
     */
-    bool add(const WebSocketConnectionPtr& wsConn, const std::vector<std::string>& topics); 
-
+    bool add(const drogon::WebSocketConnectionPtr& wsConn, const std::vector<std::string>& topics); 
 
     /**
     * @brief 断开指定WebSocket连接对应的MQTT客户端

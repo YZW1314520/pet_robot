@@ -79,4 +79,18 @@ enum DataTypeErrorCode
     DATA_TYPE_INVALID_REQUEST = 48, // 数据类型无效请求
     DATA_TYPE_INVALID_RESPONSE = 49, // 数据类型无效响应
 };
+
+// ------- 数据类型错误码--------
+enum DataTypeErrorCode
+{
+    DATA_TYPE_SUCCESS = 45, // 数据类型成功
+    DATA_TYPE_ERROR = 46, // 数据类型错误
+    DATA_TYPE_INVALID_PARAM = 47, // 数据类型无效参数
+    DATA_TYPE_INVALID_REQUEST = 48, // 数据类型无效请求
+    DATA_TYPE_INVALID_RESPONSE = 49, // 数据类型无效响应
+};
+
+
+
+
 #endifs
