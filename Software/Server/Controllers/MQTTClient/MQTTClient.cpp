@@ -15,6 +15,15 @@ MQTTClient::MQTTClient(const std::string& broker_url, const std::string& port):
       ioc->run();
       std::cout << "[MQTT] io_context线程结束" << std::endl;
     });
+    // 创建发送MQTT客户端
+    send_client = MQTT_NS::make_async_client(ioc, broker_url, port);
+    if (send_client == nullptr) {
+      throw std::runtime_error("[MQTT] 创建发送MQTT客户端失败");
+    }
+    send_client->set_client_id(SnowflakeIdGenerator::getInstance().nextIdStr());
+    send_client->set_connack_handler([this](bool sp, MQTT_NS::connect_return_code connack_return_code) {
+      std::cout << "[MQTT] 发送MQTT客户端连接成功！" << std::endl;
+    });
   }
   catch(const std::exception& e)
   {
@@ -222,9 +231,18 @@ bool MQTTClient::del(const WebSocketConnectionPtr& wsConn)
 }
 
 
-bool MQTTClient::operator<<(const std::string& topic)
+bool MQTTClient::operator<<(const send_info& send_info)
 {
-
+  if (send_client == nullptr) {
+    return false;
+  }
+  try {
+    send_client->async_publish(send_info.topic, send_info.message, send_info.qos);
+    return true;
+  }
+  catch (const std::exception& e) {
+    std::cerr << "[MQTT] 发布消息错误: " << e.what() << std::endl;
+    return false;
+  }
 }
-
 

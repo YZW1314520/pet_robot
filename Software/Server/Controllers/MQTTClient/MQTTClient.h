@@ -23,6 +23,12 @@ namespace as = boost::asio;
  */
 using MqttClient = decltype(MQTT_NS::make_async_client(std::declval<as::io_context&>(), "", ""));
 
+struct send_info {
+  std::string topic; //话题
+  std::string message; //消息内容
+  MQTT_NS::qos qos; //等级
+};
+
 // MQTT 客户端
 class MQTTClient {
 
@@ -37,6 +43,7 @@ class MQTTClient {
     const std::string broker_url; // 服务器地址
     const std::string port; // 端口号
 
+    MqttClient send_client; // 发送MQTT客户端
 public:
     MQTTClient(const std::string& broker_url, const std::string& port);//手动配置
     MQTTClient(const std::string& config_path); // 从配置文件中读取配置
@@ -66,7 +73,8 @@ public:
     * @return false 参数无效或连接不存在
     */
     bool del(const WebSocketConnectionPtr& wsConn);
-    bool operator<<(const std::string& topic); // 发布消息
+
+    bool operator<<(const send_info& send_info); // 发布消息
 };
 
 #endif
