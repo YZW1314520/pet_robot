@@ -14,6 +14,7 @@
 #include "../../../Software/Server/common/Types.h"
 
 #include <drogon/WebSocketController.h>
+#include <atomic>
 
 namespace as = boost::asio;
 
@@ -30,11 +31,6 @@ using MqttClient = decltype(MQTT_NS::make_async_client(std::declval<as::io_conte
 class MQTTClient {
 
 private:
-  struct send_info {
-    std::string topic; //话题
-    std::string message; //消息内容
-    MQTT_NS::qos qos; //等级
-  };
 
     std::shared_ptr<as::io_context> ioc; // MQTT的事件循环上下文
     std::unique_ptr<as::executor_work_guard<as::io_context::executor_type>> work_guard; // 防止io_context在没有任务时退出
@@ -47,12 +43,14 @@ private:
     const std::string port; // 端口号
 
     MqttClient send_client; // 发送MQTT客户端
+    std::string send_client_id; // 发送MQTT客户端ID
+    std::mutex client_mutex; // 互斥锁
+
 
 public:
-    std::map<std::string,atomic<MQTTClientTypes>> m_client_states; // 客户端状态
+    std::map<std::string,std::atomic<MQTTClientTypes>> m_client_states; // 客户端状态
 
     MQTTClient(const std::string& broker_url, const std::string& port);//手动配置
-    MQTTClient(const std::string& config_path); // 从配置文件中读取配置
     ~MQTTClient();
 
     /**
@@ -77,10 +75,16 @@ public:
     * @return true  断开请求已成功发起
     * @return false 参数无效或连接不存在
     */
-    bool del(const WebSocketConnectionPtr& wsConn);
+    bool del(const drogon::WebSocketConnectionPtr& wsConn);
 
-    // 
-    bool operator<<(const send_info& send_info); // 发布消息
+    /**
+    * @brief 发布消息
+    *
+    * @param MQTT_send_info 消息信息
+    * @return true  发布成功
+    * @return false 参数无效或发布失败
+    */
+    bool operator<<(const MQTT_send_info& MQTT_send_info); // 发布消息
 };
 
 #endif
