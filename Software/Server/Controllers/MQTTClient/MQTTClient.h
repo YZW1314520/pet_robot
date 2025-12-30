@@ -25,57 +25,57 @@ namespace as = boost::asio;
  */
 using MqttClient = decltype(MQTT_NS::make_async_client(std::declval<as::io_context&>(), "", ""));
 
-
-
 // MQTT 客户端
 class MQTTClient {
 
 private:
+    /**
+    * @brief 客户端信息结构体
+    * 包含发送回调函数和MQTT客户端
+    */
+    struct ClientInfo {
+        std::function<void(const std::string&)> sendFunc;  // WS发送数据回调函数
+        MqttClient client;                                  // MQTT客户端
+    };
 
     std::shared_ptr<as::io_context> ioc; // MQTT的事件循环上下文
     std::unique_ptr<as::executor_work_guard<as::io_context::executor_type>> work_guard; // 防止io_context在没有任务时退出
     std::thread mqtt_thread; // 运行io_context的线程
 
-    std::mutex m_mutex; // 互斥锁
-    std::map<drogon::WebSocketConnectionPtr, MqttClient> m_clients; // WS连接 -> MQTT客户端 的映射
+    std::mutex m_mutex;                                    // 保护 m_clients
+    std::map<std::string, ClientInfo> m_clients;           // ID -> 客户端信息
+
 
     const std::string broker_url; // 服务器地址
     const std::string port; // 端口号
 
     MqttClient send_client; // 发送MQTT客户端
     std::string send_client_id; // 发送MQTT客户端ID
-    std::mutex client_mutex; // 互斥锁
-
 
 public:
-    std::map<std::string,std::atomic<MQTTClientTypes>> m_client_states; // 客户端状态
+  std::mutex m_state_mutex;                              // 保护 m_client_states
+  std::map<std::string, MQTTClientTypes> m_client_states; // ID -> 客户端状态
 
     MQTTClient(const std::string& broker_url, const std::string& port);//手动配置
     ~MQTTClient();
 
     /**
-    * @brief 为WebSocket连接创建对应的MQTT客户端并建立连接
+    * @brief 创建MQTT客户端并建立连接
     *
-    * @param wsConn WebSocket连接的智能指针，用于后续将MQTT消息转发给对应的客户端
+    * @param sendFunc 发送数据的回调函数
     * @param topics 需要订阅的MQTT话题列表
-    * @return true  连接请求已成功发起（注意：这是异步操作，返回true不代表连接已成功）
-    * @return false 参数无效、连接已存在、或创建客户端失败
-    *
-    * @note 这是一个异步操作，实际连接结果通过回调函数处理：
-    *       - connack_handler: 连接成功时触发，会将client保存到m_clients
-    *       - error_handler: 连接失败时触发，会清理资源
-    *       - close_handler: 连接关闭时触发，会从m_clients移除
+    * @return std::string 成功返回生成的客户端ID，失败返回空字符串
     */
-    bool add(const drogon::WebSocketConnectionPtr& wsConn, const std::vector<std::string>& topics); 
+    std::string add(std::function<void(const std::string&)> sendFunc, const std::vector<std::string>& topics);
 
     /**
-    * @brief 断开指定WebSocket连接对应的MQTT客户端
+    * @brief 断开指定ID的MQTT客户端
     *
-    * @param wsConn 要断开的WebSocket连接
+    * @param clientId 客户端唯一标识
     * @return true  断开请求已成功发起
     * @return false 参数无效或连接不存在
     */
-    bool del(const drogon::WebSocketConnectionPtr& wsConn);
+    bool del(const std::string& clientId);
 
     /**
     * @brief 发布消息

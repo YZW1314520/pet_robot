@@ -5,7 +5,6 @@ MQTTClient::MQTTClient(const std::string& broker_url, const std::string& port):
   port(port)
 {
   try{
-    
     // 创建io_context ioc 实例
     ioc = std::make_shared<boost::asio::io_context>();//
     // 创建work_guard 防止io_context在没有任务时退出
@@ -17,7 +16,7 @@ MQTTClient::MQTTClient(const std::string& broker_url, const std::string& port):
       std::cout << "[MQTT] io_context线程结束" << std::endl;
     });
 
-    // 创建发送MQTT客户端
+    //  ================= 创建发送MQTT客户端 =================
     send_client = MQTT_NS::make_async_client(ioc, broker_url, port);
     if (send_client == nullptr) {
       throw std::runtime_error("[MQTT] 创建发送MQTT客户端失败");
@@ -27,30 +26,26 @@ MQTTClient::MQTTClient(const std::string& broker_url, const std::string& port):
 
     // 设置发送客户端状态为 Connecting
     {
-      std::lock_guard<std::mutex> lock(client_mutex);
+      std::lock_guard<std::mutex> lock(m_state_mutex);
       m_client_states[send_client_id] = MQTTClientTypes::Connecting;
     }
     send_client->set_connack_handler([this, send_client_id](bool sp, MQTT_NS::connect_return_code connack_return_code) {
-      std::cout << "[MQTT] 发送MQTT客户端连接成功！" << std::endl;
       // 设置发送客户端状态为 Connected
-      std::lock_guard<std::mutex> lock(client_mutex);
+      std::lock_guard<std::mutex> lock(m_state_mutex);
       m_client_states[send_client_id] = MQTTClientTypes::Connected;
     });
     send_client->set_close_handler([this, send_client_id](MQTT_NS::close_reason reason) {
-      std::cout << "[MQTT] 发送MQTT客户端连接关闭！" << std::endl;
       // 设置发送客户端状态为 Disconnected
-      std::lock_guard<std::mutex> lock(client_mutex);
+      std::lock_guard<std::mutex> lock(m_state_mutex);
       m_client_states[send_client_id] = MQTTClientTypes::Disconnected;
     });
     send_client->set_error_handler([this, send_client_id](MQTT_NS::error_code ec) {
-      std::cerr << "[MQTT] 发送MQTT客户端连接错误: " << ec.message() << std::endl;
       // 设置发送客户端状态为 Error
-      std::lock_guard<std::mutex> lock(client_mutex);
+      std::lock_guard<std::mutex> lock(m_state_mutex);
       m_client_states[send_client_id] = MQTTClientTypes::Error;
     });
 
     send_client->async_connect();
-    
 
   }
   catch(const std::exception& e)
@@ -64,11 +59,10 @@ MQTTClient::~MQTTClient()
   try {
     // 1. 断开所有 m_clients 中的 MQTT 客户端连接
     {
-      std::lock_guard<std::mutex> lock1(m_mutex);
-      std::lock_guard<std::mutex> lock2(client_mutex);
+      std::lock_guard<std::mutex> lock(m_mutex);
       for (auto& pair : m_clients) {
-        if (pair.second) {
-          pair.second->async_disconnect();
+        if (pair.second.client) {
+          pair.second.client->async_disconnect();
         }
       }
       m_clients.clear();
@@ -83,7 +77,8 @@ MQTTClient::~MQTTClient()
     while (true) {
       std::vector<std::string> to_remove;
       {
-        std::lock_guard<std::mutex> lock(client_mutex);
+        
+        std::lock_guard<std::mutex> lock(m_state_mutex);
         for (auto& pair : m_client_states) {
           // 移除所有断开连接或错误的客户端
           if (pair.second == MQTTClientTypes::Disconnected || pair.second == MQTTClientTypes::Error) {
@@ -121,214 +116,130 @@ MQTTClient::~MQTTClient()
 }
 
 /**
- * @brief 为WebSocket连接创建对应的MQTT客户端并建立连接
+ * @brief 创建MQTT客户端并建立连接
  *
- * @param wsConn WebSocket连接的智能指针，用于后续将MQTT消息转发给对应的客户端
+ * @param sendFunc 发送数据的回调函数
  * @param topics 需要订阅的MQTT话题列表
- * @return true  连接请求已成功发起（注意：这是异步操作，返回true不代表连接已成功）
- * @return false 参数无效、连接已存在、或创建客户端失败
- *
- * @note 这是一个异步操作，实际连接结果通过回调函数处理：
- *       - connack_handler: 连接成功时触发，会将client保存到m_clients
- *       - error_handler: 连接失败时触发，会清理资源
- *       - close_handler: 连接关闭时触发，会从m_clients移除
+ * @return std::string 成功返回生成的客户端ID，失败返回空字符串
  */
-bool MQTTClient::add(const drogon::WebSocketConnectionPtr& wsConn, const std::vector<std::string>& topics)
+std::string MQTTClient::add(std::function<void(const std::string&)> sendFunc, const std::vector<std::string>& topics)
 {
-  // ========= 参数校验 =========
-  if (topics.empty()) {
-    return false;  // 话题列表为空，无需创建连接
-  }
-  if (wsConn == nullptr) {
-    return false;  // WebSocket连接无效
+  if (topics.empty() || !sendFunc) {
+    return "";
   }
 
-  // ========= 检查是否已存在连接 =========
-  {
-    std::lock_guard<std::mutex> lock(m_mutex);  // 加锁防止并发检查时的竞态条件
-    if(m_clients.find(wsConn) != m_clients.end())return false;  // 该WS连接已有对应的MQTT客户端
-  }
+  std::string clientId = SnowflakeIdGenerator::getInstance().nextIdStr();
 
-  try{
-    
-    // 创建MQTT客户端
-    auto client = MQTT_NS::make_async_client(
-      ioc, // io_context
-      broker_url, // 服务器地址
-      port // 端口号
-    );
-
-    if (client == nullptr) { // 创建失败，则返回false
-      return false;
+  try {
+    auto client = MQTT_NS::make_async_client(ioc, broker_url, port);
+    if (client == nullptr) {
+      return "";
     }
-    // 设置客户端ID
-    std::string client_id = SnowflakeIdGenerator::getInstance().nextIdStr(); // 客户端ID (雪花算法生成)
-    client->set_client_id(client_id);
+    client->set_client_id(clientId);
 
-    // 设置客户端状态为 Connecting
     {
-      std::lock_guard<std::mutex> lock(client_mutex);
-      m_client_states[client_id] = MQTTClientTypes::Connecting;
+      std::lock_guard<std::mutex> lock(m_state_mutex);
+      m_client_states[clientId] = MQTTClientTypes::Connecting;
     }
 
-    /**
-     * 使用weak_ptr保存WS连接，避免循环引用导致内存泄漏
-     * 因为lambda会被MQTT客户端持有，如果用shared_ptr会导致WS连接无法释放
-     */
-    std::weak_ptr<WebSocketConnection> weakWs = wsConn;
-
-    /**
-     * 连接成功回调 (connack_handler)
-     * 当MQTT服务器返回CONNACK包时触发，表示TCP连接已建立且MQTT握手完成
-     *
-     * @param sp Session Present标志，表示服务器是否恢复了之前的会话
-     * @param connack_return_code 连接返回码，accepted表示成功
-     *
-     * 捕获说明：
-     * - this: 访问成员变量m_clients和m_mutex
-     * - wsConn: 作为m_clients的key（shared_ptr）
-     * - client: 按值捕获智能指针，保证client在回调期间不被销毁
-     * - topics: 连接成功后需要订阅的话题列表
-     */
-    client->set_connack_handler([this, wsConn, client, topics, client_id](bool sp, MQTT_NS::connect_return_code connack_return_code) {
-        std::cout << "连接成功！" << std::endl;
-        // 设置客户端状态为 Connected
+    client->set_connack_handler([this, clientId, client, topics, sendFunc](bool sp, MQTT_NS::connect_return_code connack_return_code) {
+        std::cout << "[MQTT] 客户端 " << clientId << " 连接成功！" << std::endl;
         {
-          std::lock_guard<std::mutex> lock(client_mutex);
-          m_client_states[client_id] = MQTTClientTypes::Connected;
+          std::lock_guard<std::mutex> lock(m_state_mutex);
+          m_client_states[clientId] = MQTTClientTypes::Connected;
         }
-        // 保存WS连接和MQTT客户端的对应关系
-        // 加锁保护，因为可能有多个用户同时连接
         {
-            std::lock_guard<std::mutex> lock(m_mutex);
-            m_clients[wsConn] = client;
+          std::lock_guard<std::mutex> lock(m_mutex);
+          m_clients[clientId] = MQTTClient::ClientInfo{sendFunc, client};
         }
-        // 订阅所有话题
-        // topics 是话题列表
-        if (!topics.empty()) {
-          for (const auto& topic : topics) {
-            client->async_subscribe(topic, MQTT_NS::qos::at_most_once);
-          }
-        }
-        return true;
-      }
-    );
-
-    /**
-     * 连接关闭回调 (close_handler)
-     * 当MQTT连接正常关闭时触发（如服务器主动断开、客户端调用disconnect等）
-     * 需要清理m_clients中的映射关系，释放资源
-     */
-    client->set_close_handler([this, wsConn, client_id](MQTT_NS::close_reason reason) {
-        std::cout << "连接关闭！" << std::endl;
-        // 设置客户端状态为 Disconnected
-        {
-          std::lock_guard<std::mutex> lock(client_mutex);
-          m_client_states[client_id] = MQTTClientTypes::Disconnected;
-        }
-        // 从m_clients中移除客户端
-        {
-            std::lock_guard<std::mutex> lock(m_mutex);
-            m_clients.erase(wsConn);
+        for (const auto& topic : topics) {
+          client->async_subscribe(topic, MQTT_NS::qos::at_most_once);
         }
         return true;
     });
 
-    /**
-     * 连接错误回调 (error_handler)
-     * 当发生网络错误、连接超时等异常情况时触发
-     * 需要清理m_clients中的映射关系，防止资源泄漏
-     */
-    client->set_error_handler([this, wsConn, client_id](MQTT_NS::error_code ec) {
-        std::cerr << "[MQTT] 连接错误: " << ec.message() << std::endl;
-        // 设置客户端状态为 Error
+    client->set_close_handler([this, clientId](MQTT_NS::close_reason reason) {
+        std::cout << "[MQTT] 客户端 " << clientId << " 连接关闭！" << std::endl;
         {
-          std::lock_guard<std::mutex> lock(client_mutex);
-          m_client_states[client_id] = MQTTClientTypes::Error;
+          std::lock_guard<std::mutex> lock(m_state_mutex);
+          m_client_states[clientId] = MQTTClientTypes::Disconnected;
         }
-        // 从 m_clients 中移除（如果存在）
-        {
-            std::lock_guard<std::mutex> lock(m_mutex);
-            m_clients.erase(wsConn);
-        }
+
+        return true;
     });
 
-    /**
-     * 消息接收回调 (publish_handler)
-     * 当收到订阅话题的消息时触发，将消息转发给对应的WebSocket客户端
-     *
-     * @param packet_id 消息包ID（QoS > 0时有效）
-     * @param pubopts 发布选项（包含QoS、retain等信息）
-     * @param topic_name 消息所属的话题名称
-     * @param contents 消息内容
-     */
-    client->set_publish_handler([weakWs](MQTT_NS::optional<std::uint16_t> packet_id,
+    client->set_error_handler([this, clientId](MQTT_NS::error_code ec) {
+        std::cerr << "[MQTT] 客户端 " << clientId << " 连接错误: " << ec.message() << std::endl;
+        {
+          std::lock_guard<std::mutex> lock(m_state_mutex);
+          m_client_states[clientId] = MQTTClientTypes::Error;
+        }
+
+    });
+
+    client->set_publish_handler([this, clientId](MQTT_NS::optional<std::uint16_t> packet_id,
                                   MQTT_NS::publish_options pubopts,
                                   MQTT_NS::buffer topic_name,
                                   MQTT_NS::buffer contents) {
-        // 获取WS连接的强引用
-        auto ws = weakWs.lock();
-        if (ws && ws->connected()) {
-          // 转发消息到WebSocket客户端
-          ws->send(contents);
+        std::lock_guard<std::mutex> lock(m_mutex);
+        auto it = m_clients.find(clientId);
+        if (it != m_clients.end() && it->second.sendFunc) {
+          it->second.sendFunc(std::string(contents.data(), contents.size()));
         }
         return true;
     });
 
-    /**
-     * 发起异步连接请求
-     * async_connect() 是非阻塞的，会立即返回
-     * 连接结果通过上面设置的回调函数异步通知：
-     * - 成功: connack_handler 被调用
-     * - 失败: error_handler 被调用
-     * - 关闭: close_handler 被调用
-     *
-     * 因此这里返回 true 表示"连接请求已成功发起"，而非"连接已成功建立"
-     */
     client->async_connect();
-    return true;
+    return clientId;
   }
-  catch(const std::exception& e)
-  {
+  catch (const std::exception& e) {
     std::cerr << "[MQTT] 错误: " << e.what() << std::endl;
-    return false;
+    return "";
   }
 }
 
-
 /**
- * @brief 断开指定WebSocket连接对应的MQTT客户端
+ * @brief 断开指定ID的MQTT客户端
  *
- * @param wsConn 要断开的WebSocket连接
+ * @param clientId 客户端唯一标识
  * @return true  断开请求已成功发起
  * @return false 参数无效或连接不存在
  */
-bool MQTTClient::del(const drogon::WebSocketConnectionPtr& wsConn)
+bool MQTTClient::del(const std::string& clientId)
 {
-  // ========= 参数校验 =========
-  if (wsConn == nullptr) {
+  if (clientId.empty()) {
     return false;
   }
 
   MqttClient client = nullptr;
 
-  // ========= 查找并移除客户端 =========
   {
     std::lock_guard<std::mutex> lock(m_mutex);
-    auto it = m_clients.find(wsConn);
+    auto it = m_clients.find(clientId);
     if (it == m_clients.end()) {
-      return false;  // 该WS连接没有对应的MQTT客户端
+      return false;
     }
-    client = it->second;
-    m_clients.erase(it);  // 先从map中移除，防止重复删除
+    client = it->second.client;
   }
 
-  // ========= 断开MQTT连接 =========
   try {
     if (client) {
-      client->async_disconnect();  // 异步断开连接
+      client->async_disconnect();
+
+      std::lock_guard<std::mutex> lock(m_state_mutex);
+      while (true) {
+        {
+          std::lock_guard<std::mutex> lock(m_state_mutex);
+            // 移除所有断开连接或错误的客户端
+          if (client.second == MQTTClientTypes::Disconnected || client.second == MQTTClientTypes::Error) {
+            m_client_states.erase(key);
+            break;
+          }
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));//等待10毫秒
+      }
+      return true;
     }
-    return true;
   }
   catch (const std::exception& e) {
     std::cerr << "[MQTT] 断开连接错误: " << e.what() << std::endl;
@@ -343,7 +254,7 @@ bool MQTTClient::operator<<(const MQTT_send_info& MQTT_send_info)
     return false;
   }
   {
-    std::lock_guard<std::mutex> lock(client_mutex);
+    std::lock_guard<std::mutex> lock(m_state_mutex);
     if (m_client_states[send_client_id] != MQTTClientTypes::Connected) {
       return false;
     }
@@ -356,6 +267,5 @@ bool MQTTClient::operator<<(const MQTT_send_info& MQTT_send_info)
       return false;
     }
   }
-
 }
 
